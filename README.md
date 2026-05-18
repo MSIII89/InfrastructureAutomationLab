@@ -19,3 +19,5 @@
 
 ## Failure Scenarios
 See docs/failure-scenarios.md
+
+# Lessons Learned
