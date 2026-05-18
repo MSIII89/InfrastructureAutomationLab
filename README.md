@@ -1,13 +1,13 @@
 # Infrastructure Automation Lab
 
 ## Features
-- ###Centralized authentication (LDAP)
+- ### Centralized authentication (LDAP)
 - #### Concept
 - #### Setup/Installation
-- ###Network file sharing (Samba)
+- ### Network file sharing (Samba)
 - #### Concept
 - #### Setup/Installation
-- ###Automated provisioning (PXE)
+- ### Automated provisioning (PXE)
 - #### Concept
 - #### Setup/Installation
 - ### Multi-node orchestration using Ansible
