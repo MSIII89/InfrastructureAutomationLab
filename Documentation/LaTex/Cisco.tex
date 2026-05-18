@@ -1,0 +1,34 @@
+\section{Cisco}
+This section provides documentation on how to incorporate Cisco IP phones which use the SCCP protocol instead of the, now, industry standard SIP protocol. SCCP provides additional options such as Soft Buttons which can be defined based on context and XML based customizable applications.
+\subsection{Resetting Cisco IP Phones}
+How to reset phones. Enable and set alternative tftp server on phone.
+By default, SCCP Phones rely on the dhcp server to provide the network's tftp server via dhcp option 66. Note that dhcp option 66 does NOT refer to TCP/IP port 66. On the phones the TFTP server must be set to the ip of the freepbx server.
+%Add illustration of phone screens and steps taken.
+\subsection{Flashing Firmware on Cisco IP Phones}
+To flash firmware, connect the phone to a tftp server and provide the files the phone is expecting to use as firmware. The phone expects either term65.conf or term45.conf based on the phone type (79\bfseries45\normalfont or 79\bfseries65\normalfont) These files provide a list of files the phone is then supposed to fetch from the tftp server's directory root. If different type phones are supposed to be provisioned, the corresponding files need to be made available on the tftp server, see
+\href{https://www.firewall.cx/downloads/cisco-ip-phones-voip-devices-firmware-software.html}{Firewall.cx}
+\subsubsection{Setup tftp server}
+dnsmasq, config and use.
+'nano /etc/dnsmasq.conf'
+'\#enable-tftp' => 'enable-tftp'
+'tftp-root=/data/tftpboot' => 'tftp-root=/tftpboot'
+\subsection{chan sccp}
+\verb|chan_sccp| is the driver suite which provides the connectivity of SCCP with asterisk.
+\subsection{HangUp on Pickup}
+With recent asterisk updates SCCP no longer works due to an edgcase preventing the processing of RTP sound packets.
+To do so, downgrade asterisk and restart the server using the following cli commands
+\begin{verbatim}
+yum downgrade asterisk*
+fwconsole restart`
+\end{verbatim}
+To see which versions are available to downgrade to use yum list and then downgrade to the specified version. Version 18.18.0 is known to work.
+\begin{verbatim}
+yum list asterisk18 --show-duplicates
+yum downgrade asterisk*18.18.0
+fwconsole restart
+\end{verbatim}
+
+\subsection{SSCP Manager}
+\verb|SCCP_Manager| Provides the GUI to configure and administrate the SCCP functionality of the Cisco IP Phones.
+\subsection{Configure User Manager}
+Setup connection to site's LDAP server to pull entries and automatically create user, groups and extensions.

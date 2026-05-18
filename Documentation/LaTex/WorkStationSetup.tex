@@ -1,0 +1,75 @@
+\section{Workstation Setup}
+Add DNS server's entry.
+
+Each on-site workstation is a Dell Optiplex 9010 All-In-One PC and each was running Windows 10 prior to the project. Logging in to Win10, the existing file partition of Windows was resized to free up at least 10GB of space to be used for the Debian installation using
+\verb|Disk Management| while maintaining the previous configuration as a fallback solution.
+The new partition is formated during the debian installation. The debian installation used the fullsize iso of debian bookworm.
+The root password is \verb|Adamsk1!|.
+The default user is \verb|marcus|.
+The corresponding password is \verb|Adamsk1!|.
+Add marcus to the sudo group because marcus cannot be trusted with root privileges all the time.
+
+All off-site workstations are Raspberry Pi v4 mini computers. The rely on a preconfigured template image They are configured to connect via VPN to UroGF. To deploy the vpn connection, credentials must be updated to assign an individual vpn profile. This individual VPN profile is required to track inventory assignment to employees and be able to remote login to the device for troubleshooting.
+
+\subsection{Off-Site Workstations}
+Raspberry Pi uses ARM processors instead of AMD. This requires the use of a debian image that has been build for ARM. See \href{https://raspi.debian.net/} for reference. The corresponding image comes as is and has been updated to meet the production state of the on-site workstations. They are labeled UroGF-remote\#, where \# is a incremented number.
+
+All off-site workstations automatically connect  via openVPN to UroGF when booting. Openvpn relies on a config file. 
+
+\subsection{WEAKPOINT!}
+Currently UroGF's IP is hard coded in the config files. Once the IP is updated by the ISP, they can no longer connect and subsequently offer LDAP login capabilities. Use of DynDNS would be strongly suggested.
+
+In addition, Linphone VoIP software has been added. Linphone refers to a configuration file which part of the user profile. Linphone is configured to start upon user login to ensure availablility of Telephony. This must happen because the GUI design prevents users to have a start menu and they can thus not start it themselves.
+
+
+
+\begin{verbatim}
+usermod -a -G sudo marcus
+\end{verbatim}
+\subsection{Post Installation Tasks}
+\subsubsection{Increase Screen Brightness}
+The Dell Optiplex 9010 has native drivers for Windows to use the buttons on the right side. Under Debian the screen brightness has to be enabled by updating the grub booloader.
+\begin{verbatim}
+sudo nano /etc/default/grub
+\end{verbatim}
+update
+\verb|GRUB_CMDLINE_LINUX_DEFAULT="'quiet"'|
+to
+\verb|GRUB_CMDLINE_LINUX_DEFAULT="'acpi_backlight=vendor"'|
+
+then run
+
+\begin{verbatim}
+sudo update-grub
+\end{verbatim}
+and reboot. The screen should now be backlit and set to maximum brightness.
+
+\subsubsection{Login Configuration}
+To make things easier and quicker, the installation of required packages and the configuration of \verb|PAM| via its corresponding files,
+\begin{verbatim}
+/etc/pam.d/common-account
+/etc/pam.d/common-auth
+/etc/pam.d/common-password
+/etc/pam.d/common-session
+/etc/pam.d/common-session-noninteractive
+\end{verbatim}
+\&
+\begin{verbatim}
+/etc/ldap/ldap.conf
+\end{verbatim}
+\&
+\begin{verbatim}
+/etc/security/pam_mount.conf.xml
+\end{verbatim} are facilitated by the script \verb|environmentsetup.sh|, see \ref{sec:environmentsetup} page \pageref{sec:environmentsetup}. Provide this script and the files it relies on via networkdrive or USB Stick. The script must be run with root rights because it modifies system files. For larger size deployments it would propably be beneficial to create a customized installation image which incorporates the desired modifications and is provided via PXE.
+
+\subsection{Missing Gateway}
+Apparently, some PCs do not set a default gateway although they have been provisioned with the same debian image. To set the location's default gateway add the line
+\begin{verbatim}
+default 192.168.XXX.1
+\end{verbatim}
+to the settings file
+\begin{verbatim}
+/etc/network/interfaces
+\end{verbatim}
+where XXX describes the corresponding subnet.
+Or include it as a separate file in the corresponding folders which describe the network state the file should apply in, likely \texttt{/etc/network/interfaces/if-up.d}.

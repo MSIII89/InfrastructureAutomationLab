@@ -1,0 +1,367 @@
+\section{LDAP}
+The Ldap Server is hosted on 192.168.0.81. IT's called UroGF-Server.
+In the first step, you must configure the proper fqdn (Fully Qualified Domain Name) of your Debian server. This can be achieved using the hostnamectl utility and modifying the /etc/hosts file. Execute the hostnamectl command below to set up the fqdn for your Debian server. In this case, the fqdn that will be used for the OpenLDAP server is \texttt{urogf-server.saratogaspringsurology.com}.
+\begin{lstlisting}[breaklines]
+sudo hostnamectl set-hostname UroGF-Server.saratogaspringsurology.com
+\end{lstlisting}
+Using the nano editor command, open the /etc/hosts file.
+\begin{lstlisting}[breaklines]
+sudo nano /etc/hosts
+\end{lstlisting}
+
+Add your OpenLDAP server IP address, hostname, and the fqdn like this:
+\verb|192.168.0.81  UroGF-Server.saratogaspringsurology.local UroGF-Server.local|
+Lastly, run the following command to ensure that you've proper fqdn. Then, ensure that the fqdn is pointed to the correct IP address.
+\begin{lstlisting}[breaklines]
+sudo hostname -f
+sudo ping -c3 UroGF-Server.saratogaspringsurology.com
+\end{lstlisting}
+Once finished, save the file and exit the editor.
+
+\subsection{Installation of openldap on server}
+After configuring the fqdn, you can install the OpenLDAP server package via APT from the official Debian repository. Then, you must configure some basic information about your OpenLDAP server, such as a domain name and the admin password. CAREFUL! the 'admin' password is the ldap's admin password, not the root password. ALSO: the ldap admin is an 'internal account' and is not displayed in the end configuration. Treat is as a local ldap admin account. WHEN YOU LOSE THIS PASSWORD YOU'RE MAJORLY SCREWED!
+\begin{lstlisting}[breaklines]
+sudo apt update
+sudo apt install slapd ldap-utils
+\end{lstlisting}
+During the installation, you will be asked to set up the admin password for the OpenLDAP server. Input your password and repeat.After the OpenLDAP server is installed, run the following command to configure your OpenLDAP installation.
+\begin{lstlisting}[breaklines]
+sudo dpkg-reconfigure slapd
+\end{lstlisting}
+Select NO when asked to omit the default OpenLDAP configuration. Input the domain name \verb|ldap.saratogaspringsurology.com| for your OpenLDAP server and select OK. Domain Name and Hostname can be different. Then input the organization name and select OK. Next input the local ldap admin's password and rpeat it to conefirm. It's also a good idea to tattoo it on the inside of your eye lids. Do not delete the old OpenLDAP, instead move it to a new location. After the OpenLDAP server is configured. execute the systemctl command below to restart the OpenLDAP service slapd and apply the changes. Then, verify the slapd service to ensure that the service is running.
+\begin{lstlisting}[breaklines]
+sudo systemctl restart slapd
+sudo systemctl status slapd
+\end{lstlisting}
+Lastly, run the following command to verify the domain name of your OpenLDAP server.
+\begin{lstlisting}[breaklines]
+sudo slapcat
+\end{lstlisting}
+If everything goes well, you should see that the OpenLDAP server is configured with the custom domain.
+\paragraph{Adding Base Groups}
+After installing the OpenLDAP server , now you will create the base group for your OpenLDAP server via the LDIF file. The base domain here will be used to store OpenLDAP users and groups.
+
+This step is crucial in incorporating the LDAPs overall structure. Changing it afterwards is a lot of work so be certain  of what you do.
+
+Create a new LDIF file base.ldif using the following nano editor command.
+\begin{lstlisting}[breaklines]
+sudo nano base.ldif
+\end{lstlisting}
+
+Insert the following configuration and be sure to change the domain name with your domain. In this case, you will create two base groups, People and Groups.
+\begin{lstlisting}[breaklines]
+# base.ldif
+
+dn: ou=People,dc=ldap,dc=saratogaspringsurology,dc=com
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=Groups,dc=ldap,dc=saratogaspringsurology,dc=com
+objectClass: organizationalUnit
+ou: groups
+\end{lstlisting}
+When finished, save the file and exit the editor.
+
+Now run the following command to add a new base group via base.ldif file. When prompted, input your OpenLDAP admin password.
+\begin{lstlisting}[breaklines]
+sudo ldapadd -x -D cn=admin,dc=ldap,dc=saratogaspringsurology,dc=com -W -f base.ldif
+\end{lstlisting}
+Lastly, run the ldapsearch command below to find the available base group on your OpenLDAP server.
+\begin{lstlisting}[breaklines]
+sudo ldapsearch -x -b "dc=ldap,dc=saratogaspringsurology,dc=com" ou
+\end{lstlisting}
+\paragraph{Manually Adding A New User}
+In this section, you will create a new OpenLDAP user via the LDIF file. To create a new OpenLDAP user, you must generate the encrypted password via the slappasswd command below. Input your password and repeat, then copy the generated password.
+\begin{lstlisting}[breaklines]
+sudo slappasswd
+\end{lstlisting}
+
+Now use the following nano editor command to create a new LDIF file user.ldif.
+\begin{lstlisting}[breaklines]
+nano user.ldif
+\end{lstlisting}
+
+Insert the following configuration and be sure to change the details of the user, password, and domain name. In this case, you will create a new user and group debian.
+\begin{lstlisting}[breaklines]
+# user.ldif
+
+dn: uid=debian,ou=People,dc=ldap,dc=saratogaspringsurologyt,dc=com
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: debian
+sn: bookworm
+userPassword: {SSHA}23rFF1ofbNo5MRxEJo6D2Z4PT2GOxeWt
+loginShell: /bin/bash
+uidNumber: 2000
+gidNumber: 2000
+homeDirectory: /home/debian
+shadowLastChange: 0
+shadowMax: 0
+shadowWarning: 0
+
+dn: cn=debian,ou=Groups,dc=saratogaspringsurologyt,dc=com
+objectClass: posixGroup
+cn: debian
+gidNumber: 2000
+memberUid: debian
+\end{lstlisting}
+After finishing, save and exit the file.
+
+Next, run the ldapadd command below to add your user via the LDIF file user.ldif . Input your OpenLDAP admin password when prompted.
+\begin{lstlisting}[breaklines]
+sudo ldapadd -x -D cn=admin,dc=ldap,dc=saratogaspringsurologyt,dc=com -W -f user.ldif
+\end{lstlisting}
+Lastly, run the following command to find users that are available on the base group People. If successful, you should see the user debian added to the OpenLDAP server.
+
+\begin{lstlisting}[breaklines]
+sudo ldapsearch -x -b "ou=People,dc=saratogaspringsurologyt,dc=com"
+\end{lstlisting}
+\subsection{Installation Of LDAP Account Manager (LAM)}
+At this point, you have finished the OpenLDAP server installation. In the next two steps, you will be installing the LDAP Account Manager (LAM) via the official Debian repository, then you will configure LAM with your OpenLDAP server installation.
+
+Run the apt install command below to install the ldap-account-manager to your OpenLDAP server. By installing ldap-account-manager, you will also install additional dependencies such as PHP 8.2 and Apache2 web server.
+\begin{lstlisting}[breaklines]
+sudo apt install ldap-account-manager
+\end{lstlisting}
+
+Type y to confirm the installation.
+
+\subsection{Configuration Of LAM}
+use \verb|https://www.howtoforge.com/how-to-install-openldap-server-on-debian-12/#prerequisites|.
+\subsection{Users \& Groups}
+\subsection{Workstation Configuration}
+\subsubsection{PAM \& Ldap config files}
+\subsubsection{Automount of network drives}
+\subsection{Configuration Of Provider and Consumer}
+
+Below is a concise but complete configuration manual / cheat sheet for setting up OpenLDAP replication using syncrepl.\\
+The guide assumes:\\
+
+Debian-based systems
+\begin{itemize}
+	\item cn=config (dynamic configuration)
+	\item One provider (master) and one consumer (replica)
+	\item Simple bind replication account
+	\item mdb backend
+	\item Replication of all attributes including userPassword
+	\item OpenLDAP Syncrepl Replication Manual Terminology
+	\item Provider = master LDAP server
+	\item Consumer = replica/slave LDAP server
+	\item Replication account = cn=rreplicator,ou=People,dc=saratogaspringsurology,dc=com
+	\end{itemize}
+\subsubsection{Provider Configuration}
+\paragraph{Verify backend}
+\begin{lstlisting}[breaklines]
+ldapsearch -Y EXTERNAL -H ldapi:/// \
+  -b "cn=config" "(olcDatabase=*)" olcDatabase
+\end{lstlisting}[breaklines]
+
+Confirm {1}mdb exists.
+
+\paragraph{Load required modules (provider)}
+
+Check modules:
+\begin{lstlisting}[breaklines]
+ldapsearch -Y EXTERNAL -H ldapi:/// \
+  -b "cn=module{0},cn=config"
+\end{lstlisting}
+
+If syncprov is missing, add it:
+
+add-syncprov-module.ldif
+\begin{lstlisting}[breaklines]
+dn: cn=module{0},cn=config
+changetype: modify
+add: olcModuleLoad
+olcModuleLoad: syncprov
+\end{lstlisting}
+
+Apply:
+\begin{lstlisting}[breaklines]
+sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f add-syncprov-module.ldif
+\end{lstlisting}
+\paragraph{Enable syncprov overlay on provider}
+
+enable-syncprov.ldif
+\begin{lstlisting}[breaklines]
+dn: olcOverlay=syncprov,olcDatabase={1}mdb,cn=config
+objectClass: olcOverlayConfig
+objectClass: olcSyncProvConfig
+olcOverlay: syncprov
+olcSyncProvCheckpoint: 100 10
+olcSyncProvSessionlog: 100
+\end{lstlisting}
+
+Apply:
+\begin{lstlisting}[breaklines]
+sudo ldapadd -Y EXTERNAL -H ldapi:/// -f enable-syncprov.ldif
+\end{lstlisting}
+
+Verify:
+\begin{lstlisting}[breaklines]
+ldapsearch -Y EXTERNAL -H ldapi:/// \
+  -b "olcOverlay=syncprov,olcDatabase={1}mdb,cn=config"
+\end{lstlisting}
+\paragraph{Create replication account (provider)}
+\begin{lstlisting}[breaklines]
+dn: cn=rreplicator,ou=People,dc=saratogaspringsurology,dc=com
+objectClass: simpleSecurityObject
+objectClass: organizationalRole
+cn: rreplicator
+userPassword: {SSHA}HASHED_PASSWORD
+description: LDAP replication account
+\end{lstlisting}
+Verify:
+\begin{lstlisting}[breaklines]
+ldapsearch -x -b "dc=saratogaspringsurology,dc=com" "(cn=rreplicator)"
+\end{lstlisting}
+\paragraph{Provider ACLs (CRITICAL)}
+
+Replication will not copy userPassword unless explicitly allowed.
+
+olcAccess configuration (provider):
+\begin{lstlisting}[breaklines]
+dn: olcDatabase={1}mdb,cn=config
+changetype: modify
+replace: olcAccess
+olcAccess: {0}to attrs=userPassword
+  by dn.exact="cn=rreplicator,ou=People,dc=saratogaspringsurology,dc=com" read
+  by self write
+  by anonymous auth
+  by * none
+olcAccess: {1}to attrs=shadowLastChange
+  by self write
+  by * read
+olcAccess: {2}to *
+  by * read
+\end{lstlisting}
+
+Apply:
+\begin{lstlisting}[breaklines]
+sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f provider-acl.ldif
+\end{lstlisting}
+
+Verify:
+\begin{lstlisting}[breaklines]
+ldapsearch -Y EXTERNAL -H ldapi:/// \
+  -b "olcDatabase={1}mdb,cn=config" olcAccess
+\end{lstlisting}
+\paragraph{Verify provider allows password reads}
+\begin{lstlisting}[breaklines]
+ldapsearch -x -H ldap://<provider-ip> \
+  -D "cn=rreplicator,ou=People,dc=saratogaspringsurology,dc=com" \
+  -w <password> \
+  -b "dc=saratogaspringsurology,dc=com" userPassword
+\end{lstlisting}
+
+If this works, replication can include passwords.
+
+\subsubsection{Consumer Configuration}
+\paragraph{Stop slapd and reset database (optional re-init)}
+\begin{lstlisting}[breaklines]
+sudo systemctl stop slapd
+sudo rm -rf /var/lib/ldap/*
+sudo systemctl start slapd
+\end{lstlisting}
+\paragraph{Ensure schemas match provider}
+
+If provider uses Samba, custom schemas, etc.:
+\begin{lstlisting}[breaklines]
+ldapsearch -Y EXTERNAL -H ldapi:/// \
+  -b "cn=schema,cn=config"
+\end{lstlisting}
+Load missing schemas before replication.
+
+\paragraph{Configure syncrepl on consumer}
+
+Check existing config:
+\begin{lstlisting}[breaklines]
+ldapsearch -Y EXTERNAL -H ldapi:/// \
+  -b "olcDatabase={1}mdb,cn=config" olcSyncrepl
+\end{lstlisting}
+\paragraph{Set syncrepl (hourly refresh)}
+Create the file
+\begin{lstlisting}[breaklines]
+consumer-syncrepl.ldif
+\end{lstlisting}
+with the following content
+\begin{lstlisting}[breaklines]
+dn: olcDatabase={1}mdb,cn=config
+changetype: modify
+replace: olcSyncrepl
+olcSyncrepl: {0}rid=101
+  provider=ldap://192.168.0.81
+  bindmethod=simple
+  binddn="cn=rreplicator,ou=People,dc=saratogaspringsurology,dc=com"
+  credentials=REPLICATION_PASSWORD
+  searchbase="dc=saratogaspringsurology,dc=com"
+  scope=sub
+  schemachecking=on
+  type=refreshOnly
+  retry="3600 10 300 +"
+\end{lstlisting}
+and apply it:
+\begin{lstlisting}[breaklines]
+sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f consumer-syncrepl.ldif
+\end{lstlisting}
+\paragraph{Restart consumer slapd}
+\begin{lstlisting}[breaklines]
+sudo systemctl restart slapd
+\end{lstlisting}
+Monitor:
+\begin{lstlisting}[breaklines]
+journalctl -u slapd -f
+\end{lstlisting}
+\subsubsection{Validation & Troubleshooting}
+\paragraph{Confirm entries replicated}
+\begin{lstlisting}[breaklines]
+ldapsearch -x -H ldap://localhost \
+  -b "dc=saratogaspringsurology,dc=com"
+\end{lstlisting}
+
+\paragraph{Verify passwords exist on consumer}
+
+\begin{lstlisting}[breaklines]
+ldapsearch -x -LLL \
+  -b "dc=saratogaspringsurology,dc=com" \
+  "(uid=msolga)" userPassword
+\end{lstlisting}
+\paragraph{PAM / su behavior clarification}
+
+su msolga → PAM resolves uid, not cn
+
+NSS maps:
+
+uid → login name
+
+cn → descriptive only
+
+If uid lookup fails:
+
+Check nslcd.conf / sssd.conf
+
+Check nsswitch.conf
+
+Ensure user has:
+\begin{itemize}
+	\item uid
+	\item uidNumber
+	\item gidNumber
+	\item homeDirectory
+	\item loginShell
+\end{itemize}
+\paragraph{Common errors and causes}
+\begin{table}%
+\begin{tabular}{ll}
+\hline
+Error&Cause\\
+\verb|ldap_sasl_bind_s failed (49)|&Wrong password\\
+\verb|userPassword missing|&Provider ACL missing\\
+\verb|object class violation|&Schema missing\\
+\verb|unrecognized control|&Version mismatch / bad syncrepl\\
+\verb|simpleSecurityObject requires userPassword	Entry|&missing password\\
+\end{tabular}
+\caption{Common Ldap Synchronisation Errors \& Causes}
+\label{tab:syncreperrors}
+\end{table}

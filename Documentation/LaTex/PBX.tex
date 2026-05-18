@@ -1,0 +1,30 @@
+\section{FreePBX}
+\subsection{Installation \& Post Installation Configuration}
+\begin{itemize}
+	\item Install FreePBX v16 from Image\\
+If reinstalling, format hdd because install image will recognize installation and fail with error message.
+\item Enable Netweork Interface\\
+Logon via shell and check 'ifconfig'
+if eth0 or eth1 or any desired network interface is not listed, it needs to be manually activated.
+'nano  /etc/sysconfig/network-scripts/ifcfg-ethX' where X is the endingt number of the ethernet interface. Change 'ONBOOT=no' to 'ONBOOT=yes'.
+Once done, logon and check the ip, then login to the GUI, create the admin user and continue to the Dashboard.
+
+This supposedly happens because the interface was not "`activated"' upon installation.
+\item First Login\\
+Create the local admin account and activate the installation if necessary.
+\bfseries Avoid updating automatically upon first login using the popup screen. \bfseries It breaks the module dependencies and you can start all over again.\normalfont
+\item Install sccp\_manager and the accompanying chan\_sccp driver.
+
+\subitem HERE GO THE INSTALLATION STEPS
+
+\item Update Modules\\
+Update the modules as desired using the GUI. This will take a few iterations until all dependencies are dissolved, then reinstall SCCP\_Manager without Uninstalling it first, simply reinstall. Some updates alter FreePBX's database and the SCCP GUI option is no longer shown. Some other SCCP related features are also no longer available on the GUI. To undo this, reinstall sccp\_manager.
+\item Downgrade Asterisk\\
+Check that the asterisk version is 18.18. Later version have an error that prevents asterisk from having SCCP sound packets recognized as such and subsequently, calls cannot be made.
+
+\subitem HERE GO THE DOWNGRADING STEPS
+
+\item Configure Firewall \& Network Settings\\
+In the Router's Firewall, open ports 10000-20000. Forward them to the PBX if necessary.
+In FreePBX go to Settings -> Asterisk SIP Settings -> General SIP Settings -> NAT Settings and "detect network settings.
+\end{itemize}

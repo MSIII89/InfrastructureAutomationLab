@@ -1,0 +1,45 @@
+\documentclass{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks   = true,    % Colours links instead of ugly boxes
+  urlcolor     = blue,    % Colour for external hyperlinks
+  linkcolor    = blue,    % Colour of internal links
+  citecolor    = red      % Colour of citations
+}
+
+\author{Marcus Solga}
+\title{Documentation\\Switching from Windows 11 to Debian\\Setup Of Self Hosted Telephone System}
+\date{Winter 2024 | Spring 2025}
+
+\begin{document}
+\maketitle
+\tableofcontents % for a table of contents
+\listoftables
+\listoffigures
+\include{Preambel}
+%\include{WorkstationsAndFileStorage}
+\chapter{Workstations and File Storage}
+This chapter's structure roughly follows the chronological order of steps taken. Every part is related to the others in one way or another as such they blend into each other. The configuration steps are described assuming that each required component is operational to make things easier to write. It starts with the necessary steps to setup an individual workstation and prepare it for deployment once the rest of the requirements have been setup. Then follows the configuration of the File Server, the configuration of the LDAP Authentication Server and the configuration of the LDAP web GUI. In addition the used desktop environment has been modified to provide a uniform look and feel, to simplify and user proof the user interaction.
+\include{NetworkDesign}
+\include{WorkStationSetup}
+\include{NasSetup}
+\include{VPNSetup}
+\include{LDAP}
+\include{DesktopEnvironment}
+\chapter{Telephone System}
+\include{PBX}
+\include{DialPlanVisualizer}
+\include{ClearlyTrunking}
+\include{Cisco}
+\appendix
+\chapter{Modification Script}
+\include{NetworkEnvironment}
+\include{NetworkDriveAutomounting}
+\section{environmnetsetup.sh}
+\chapter{Installation Preparation}
+\end{document}
