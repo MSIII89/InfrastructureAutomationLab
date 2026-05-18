@@ -7,7 +7,11 @@
 - PAM auto-mount home directories
 - Debian client integration
 ### Network file sharing (Samba)
+- Configure Synology Nas to accept Domain based Login
+- Network File Storage
+- User Profile Storage
 ### Automated provisioning (PXE)
+- tbd
 ### Multi-node orchestration using Ansible
 
 ## Architecture
