@@ -2,12 +2,17 @@
 
 ## Features
 - Centralized authentication (LDAP)
+### Concept
+### Setup/Installation
 - Network file sharing (Samba)
+### Concept
+### Setup/Installation
 - Automated provisioning (PXE)
+### Concept
+### Setup/Installation
 - Multi-node orchestration using Ansible
-
-## Quick Start
-ansible-playbook -i inventories/dev/hosts.yml playbooks/site.yml
+### Concept
+### Setup/Installation
 
 ## Architecture
 (Insert diagram)
