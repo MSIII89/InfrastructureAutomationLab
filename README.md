@@ -2,17 +2,17 @@
 
 ## Features
 - Centralized authentication (LDAP)
-### Concept
-### Setup/Installation
+- ### Concept
+- ### Setup/Installation
 - Network file sharing (Samba)
-### Concept
-### Setup/Installation
+- ### Concept
+- ### Setup/Installation
 - Automated provisioning (PXE)
-### Concept
-### Setup/Installation
+- ### Concept
+- ### Setup/Installation
 - Multi-node orchestration using Ansible
-### Concept
-### Setup/Installation
+- ### Concept
+- ### Setup/Installation
 
 ## Architecture
 (Insert diagram)
