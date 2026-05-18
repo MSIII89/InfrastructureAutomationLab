@@ -1,0 +1,16 @@
+\section{fax.sh}
+\label{sec:fax}
+The \texttt{fax.desktop} file has the following content:
+
+\begin{lstlisting}[breaklines]
+[Desktop Entry]
+Type=Link
+Name=Fax
+Icon=/usr/share/icons/nuoveXT2/128x128/devices/printer.png
+URL=/home/msolga/fax.sh
+\end{lstlisting}
+The following script handles the gui to send fax messages. It's a short dialogue to select or enter a phonenumber as well as to select a pdf document which is to be faxed. This is sent as an email to the set up fax forwarding service.
+There are format checks in place to prevent malformed telephone numbers to be entered. The script currently calls thunderbrid which relies solely on gui. Perhaps make it so that the workstations email service sends it via smtp, without further interaction?
+
+The gui is handled using yad, yad needs to available locally, see \ref{sec:environmentsetup} on page \pageref{sec:environmentsetup}. 10 phone numbers can be stored. Storage occurs in a text file on the user's home drive. When an eleventh number is added the first number is pushed out and discarded.
+\lstinputlisting{fax.sh}
