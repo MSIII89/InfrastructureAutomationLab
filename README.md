@@ -21,3 +21,8 @@
 See docs/failure-scenarios.md
 
 # Lessons Learned
+- LDAP replication
+- User Profile Provisioning from Skeleton Folder
+- File Synchronization
+- DNS Configuration for PXE Provisioning
+- KEEP ROOT SHELL OPEN
