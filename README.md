@@ -1,6 +1,9 @@
 # Infrastructure Automation Lab
 
 ## Features
+The central aspects of the network are the LDAP authentication and the central file storage.
+The LDAP is replicated to a local machine and information is made available by a local file server.
+- This promotes scalability, adaptability and failure isolation.
 ### Centralized authentication (LDAP)
 - LDAP authentication
 - Samba integration
