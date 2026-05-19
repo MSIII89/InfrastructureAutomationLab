@@ -19,6 +19,8 @@
 
 ## Failure Scenarios
 See docs/failure-scenarios.md
+- Concept Limitations
+- Misconfiguration
 
 # Lessons Learned
 - LDAP replication
