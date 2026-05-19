@@ -8,11 +8,11 @@
     <volume
         user="*"
         fstype="cifs"
-        server="192.168.0.56"
-        path="UroGF/"
-        mountpoint="/mnt/uro"
+        server="FILESERVER-IP"
+        path="PATH/TO/DIRECTORY/ON/SERVER"
+        mountpoint="/PATH/TO/MOUNTPOINT"
         options="rw,uid=%(USER),gid=employee,mfsymlinks,vers=3.0"
-	mntcheck="/mnt/uro"
+	mntcheck="/PATH/TO/MOUNTPOINT"
 	pmvarrun="1"
 	/>
 
@@ -21,11 +21,11 @@
     <volume
         user="msmd"
         fstype="cifs"
-        server="192.168.0.56"
+        server="FILESERVER-IP"
         path="UroGF/Dr-Solga-Personal"
-        mountpoint="/home/%(USER)"
+        mountpoint="/PATH/TO/MOUNTPOINT/%(USER)"
         options="rw,uid=%(USER),gid=employee,vers=3.0"
-        mntcheck="/home/%(USER)"
+        mntcheck="/PATH/TO/MOUNTPOINT/%(USER)"
         pmvarrun="1" />
 	-->
 
@@ -33,11 +33,11 @@
     <volume
         user="*"
         fstype="cifs"
-        server="192.168.0.56"
-        path="homes/@LH-SARATOGASPRINGSUROLOGY.COM/0/%(USER)-%(USERUID)"	
-   	mountpoint="/home/%(USER)"
+        server="FILESERVER-IP"
+        path="PATH/TO/DIRECTORY/ON/SERVER/%(USER)-%(USERUID)"	
+   	mountpoint="/PATH/TO/MOUNTPOINT/%(USER)"
         options="rw,uid=%(USER),gid=%(USERGID),mfsymlinks,vers=3.0"
-        mntcheck="/home/%(USER)"
+        mntcheck="/PATH/TO/MOUNTPOINT/%(USER)"
         pmvarrun="1" />
 
     	<auth>
