@@ -17,3 +17,14 @@ The access speed of the network drive is limited by the file server's ability to
 The central aspects of the network are the LDAP authentication and the central file storage.
 The LDAP is replicated to a local machine and information is made available by a local file server.
 - This promotes scalability, adaptability and failure isolation.
+
+# Configuration insufficencies
+The following configurations "work", just not smoothly.
+## LDAP: No password replication
+"rreplicator" must spcifically be allowed to copy passwords.
+## LightDM: user login fails
+Login should check "cn" instead of "uid"
+## rsync: Synchronization of "ToDo" Folders
+ToDo Folder would not have "deleted files" removed in the remote counter part.
+## Samba: user drive mount fails
+pmvarrun sets a variable which checks for existing mount. this needs to be updated to prevent a missed check that reads "drive mounted"when it actually isn't mounted.
